@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How did we do? | Bavila Homes</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://bavilahomes.com/review.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="tags.js"></script>
+<style>
+  .rv{max-width:560px;margin:0 auto;padding:56px 0 72px;text-align:center}
+  .rv h1{margin:.2em 0 .3em}
+  .stars{display:flex;justify-content:center;gap:10px;margin:28px 0 8px}
+  .stars button{background:none;border:0;cursor:pointer;font-size:44px;line-height:1;color:#c9cdd1;padding:4px;transition:color .15s,transform .15s}
+  .stars button.on{color:#b08d4a}
+  .stars button:hover{transform:scale(1.08)}
+  .hint{font-size:14px;opacity:.7;min-height:1.4em}
+  .step{display:none;margin-top:28px}
+  .step.show{display:block}
+  .gbtn{display:inline-block;margin-top:8px}
+  .sorry{margin-top:36px;padding-top:28px;border-top:1px solid rgba(0,0,0,.12);text-align:left}
+  .sorry .form{margin-top:16px}
+  .small{font-size:13px;opacity:.7;margin-top:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="mark" href="index.html"><b>Bavila</b><span>Custom Homes &middot; Bergen County</span></a>
+  </div>
+</header>
+
+<main><section><div class="wrap"><div class="rv">
+  <p class="eyebrow">Bavila Home Improvements</p>
+  <h1>How did we do?</h1>
+  <p class="lede">Thank you for trusting us with your home. Tap a star to rate your experience.</p>
+
+  <div class="stars" id="stars" role="radiogroup" aria-label="Rating">
+    <button type="button" data-v="1" aria-label="1 star">&#9733;</button>
+    <button type="button" data-v="2" aria-label="2 stars">&#9733;</button>
+    <button type="button" data-v="3" aria-label="3 stars">&#9733;</button>
+    <button type="button" data-v="4" aria-label="4 stars">&#9733;</button>
+    <button type="button" data-v="5" aria-label="5 stars">&#9733;</button>
+  </div>
+  <p class="hint" id="hint">&nbsp;</p>
+
+  <!-- Shown to EVERYONE once they pick a rating, whatever the rating. -->
+  <div class="step" id="google">
+    <p>Would you share your experience on Google? Honest reviews help other homeowners find us.</p>
+    <a class="btn gbtn" id="glink" href="#" target="_blank" rel="noopener">Leave a Google review</a>
+  </div>
+
+  <!-- Shown IN ADDITION for 1–3 stars. The Google button above stays visible. -->
+  <div class="step sorry" id="sorry">
+    <h2>We're sorry we missed.</h2>
+    <p>Tell us what happened and Braulio will call you personally to make it right.</p>
+    <form class="form" name="feedback" method="POST" action="/review-thanks.html" data-netlify="true" netlify-honeypot="bot-field">
+      <p style="display:none"><label>Leave blank: <input name="bot-field"></label></p>
+      <input type="hidden" name="form-name" value="feedback">
+      <input type="hidden" name="rating" id="rating">
+      <div class="field"><label for="fn">Name</label><input id="fn" name="name" type="text" required></div>
+      <div class="field"><label for="fp">Phone</label><input id="fp" name="phone" type="tel" required></div>
+      <div class="field full"><label for="fm">What went wrong?</label><textarea id="fm" name="message" rows="4" required></textarea></div>
+      <button class="btn" type="submit">Send to Braulio</button>
+    </form>
+    <p class="small">Sending this doesn't stop you from also leaving a Google review.</p>
+  </div>
+</div></div></section></main>
+
+<script>
+/* ============================================================
+   PASTE YOUR GOOGLE REVIEW LINK BELOW.
+   Google Business Profile -> "Ask for reviews" -> copy link.
+   It looks like https://g.page/r/XXXXXXXX/review
+   ============================================================ */
+var GOOGLE_REVIEW_LINK = "https://g.page/r/CRTbnSoPQMOXEBM/review";
+
+(function () {
+  var labels = ["", "Poor", "Fair", "Okay", "Good", "Excellent"];
+  var btns = document.querySelectorAll("#stars button");
+  var hint = document.getElementById("hint");
+  var google = document.getElementById("google");
+  var sorry = document.getElementById("sorry");
+  document.getElementById("glink").href = GOOGLE_REVIEW_LINK;
+
+  function paint(n) { btns.forEach(function (b) { b.classList.toggle("on", +b.dataset.v <= n); }); }
+
+  btns.forEach(function (b) {
+    b.addEventListener("mouseenter", function () { paint(+b.dataset.v); });
+    b.addEventListener("mouseleave", function () { paint(+(document.getElementById("rating").value || 0)); });
+    b.addEventListener("click", function () {
+      var v = +b.dataset.v;
+      document.getElementById("rating").value = v;
+      paint(v);
+      hint.textContent = labels[v];
+      google.classList.add("show");                 // everyone gets the Google link
+      sorry.classList.toggle("show", v <= 3);        // low ratings also get a direct line to Braulio
+      if (window.gtag) gtag("event", "review_rating", { rating: v });
+    });
+  });
+})();
+</script>
+</body>
+</html>
